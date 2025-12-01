@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juego – Gastos Hipotecarios</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f3f4ff;
+      color: #020897;
+    }
+    .container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(2, 8, 151, 0.15);
+    }
+    h1 {
+      font-size: 28px;
+      text-align: center;
+      margin-bottom: 25px;
+      color: #020897;
+    }
+    .question {
+      margin-bottom: 25px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    button {
+      background: #020897;
+      color: white;
+      border: none;
+      padding: 14px 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #01066e;
+    }
+    .hidden {
+      display: none;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #c7c9f7;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .thanks {
+      font-size: 22px;
+      text-align: center;
+      font-weight: 600;
+      padding: 30px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="gameContainer">
+    <h1>🧩 Juego sobre Gastos Hipotecarios</h1>
+    <div id="questionContainer"></div>
+    <button id="nextBtn" onclick="nextQuestion()">Siguiente</button>
+  </div>
+
+  <div class="container hidden" id="formContainer">
+    <h1>Último paso</h1>
+    <p>Déjanos tus datos para que podamos revisar tu caso.</p>
+
+    <form id="leadForm" onsubmit="sendLead(event)">
+      <label>Nombre y apellidos</label>
+      <input type="text" name="nombre" required />
+
+      <label>Teléfono</label>
+      <input type="text" name="telefono" required />
+
+      <label>Email</label>
+      <input type="email" name="email" required />
+
+      <label>Comentarios adicionales</label>
+      <textarea name="comentarios"></textarea>
+
+      <label>
+        <input type="checkbox" required />
+        He leído y acepto la política de privacidad. García Cámara Abogados tratará mis datos con la finalidad de gestionar mi consulta, pudiendo ejercer mis derechos según lo previsto en la normativa.
+      </label>
+
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+
+  <div class="container hidden" id="thanksContainer">
+    <p class="thanks">¡Gracias! Tus datos nos han llegado correctamente.</p>
+  </div>
+
+  <script>
+    const questions = [
+      {text: "¿Sabes cuánto dinero más o menos puedes recuperar?", type: "select", options: ["Sí, una fortuna! 💰", "No mucho, pero quiero comprobarlo", "Ni idea 🤔"]},
+      {text: "¿La hipoteca se firmó antes de 2019?", type: "select", options: ["Sí, hace mucho tiempo 😮", "No, es reciente 🆕", "No recuerdo exacto 🤷"]},
+      {text: "¿Sabes que puedes reclamar los intereses legales?", type: "select", options: ["Sí, me suena 📖", "No, no tenía ni idea 😲", "Quiero saber más 🤓"]},
+      {text: "¿En qué Comunidad Autónoma se firmó la hipoteca?", type: "text"},
+      {text: "¿Pagaste comisión de apertura al firmar la hipoteca?", type: "select", options: ["Sí, y me dolió 😅", "No, afortunadamente 🙌", "No recuerdo 🤷"]},
+      {text: "¿Suscribiste un seguro vinculado a la hipoteca?", type: "select", options: ["Sí, obligatorio 📝", "No, no era necesario ✅", "No recuerdo 😕"]},
+      {text: "¿Puedes aportar la escritura de la hipoteca y las facturas de gastos?", type: "select", options: ["Sí, todo listo 📂", "Solo parte, tendré que buscar 🔍", "No, no tengo 😔"]},
+      {text: "¿Cómo nos has conocido?", type: "text"}
+    ];
+
+    let currentQuestion = 0;
+    let gameAnswers = [];
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      let html = `<div class="question">${q.text}</div>`;
+      if(q.type === "select") {
+        html += `<select id="answerSelect">
+                  <option value="">Selecciona una opción</option>`;
+        q.options.forEach(opt => html += `<option>${opt}</option>`);
+        html += `</select>`;
+      } else if(q.type === "text") {
+        html += `<input type="text" id="answerSelect" placeholder="Escribe tu respuesta aquí" />`;
+      }
+      document.getElementById("questionContainer").innerHTML = html;
+    }
+
+    function nextQuestion() {
+      const val = document.getElementById("answerSelect").value;
+      if (!val) return alert("Por favor, responde la pregunta antes de continuar.");
+
+      gameAnswers[currentQuestion] = val;
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+      } else {
+        document.getElementById("gameContainer").classList.add("hidden");
+        document.getElementById("formContainer").classList.remove("hidden");
+
+        const form = document.getElementById("leadForm");
+        gameAnswers.forEach((answer, index) => {
+          let input = document.createElement("input");
+          input.type = "hidden";
+          input.name = `Pregunta ${index+1}: ${questions[index].text}`;
+          input.value = answer;
+          form.appendChild(input);
+        });
+      }
+    }
+
+    loadQuestion();
+
+    function sendLead(event) {
+      event.preventDefault();
+
+      const form = document.getElementById("leadForm");
+      const data = new FormData(form);
+
+      fetch("https://formspree.io/f/mqaonprk", {
+        method: "POST",
+        body: data,
+        headers: { "Accept": "application/json" }
+      })
+      .then(response => {
+        if(response.ok){
+          document.getElementById("formContainer").classList.add("hidden");
+          document.getElementById("thanksContainer").classList.remove("hidden");
+        } else {
+          alert("Hubo un error al enviar el formulario. Por favor verifica tu correo de confirmación en Formspree.");
+        }
+      })
+      .catch(() => alert("Hubo un error al enviar el formulario"));
+    }
+  </script>
+</body>
+</html>
